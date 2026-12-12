@@ -1,0 +1,89 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "Exact capacity and silent truncation of EthLib DepositMerkleTree",
+  "claim": "Formal package over the pinned EthLib sparse deposit tree DepositMerkleTree.create, pushLeaf, isFull and root, EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c. Headline theorem deposit_merkle_tree_exact_capacity characterises, for every list of leaves, every list of hashes, every extra list and every height, exactly how many pushes the created tree accepts: folding pushLeaf over the hashes returns some (create (leaves ++ hashes) height) when hashes.length <= 2^height - leaves.length, and returns none when hashes.length exceeds that room, so the first push past capacity is exactly the first failure, with no hypothesis that the starting leaves fit. It also proves isFull (create leaves height) = true exactly when 2^height <= leaves.length, and that once leaves reach capacity, appending any extra leaves changes neither the created tree nor its root and every further pushLeaf returns none. The sparse tree therefore binds exactly the first 2^height deposits, fills left-to-right, refuses exactly at capacity, and silently discards deposits past capacity in create.",
+  "novelty": "Live crowding re-verified 2026-12-12: issue search on MuncleUscles/pq-evm-blueprints returns 0 PRs for DepositMerkleTree and pushLeaf; DepositTree returns only open #955 (snapshot calculateRootOf error law, a different function), deposit tree returns unrelated #137 and #379, and no research-branch slug mentions a deposit tree. Upstream EthLib proofs give the one-step facts only under a fitting hypothesis: isFull_create for leaves.length <= 2^height and pushLeaf_create for leaves.length < 2^height. Nothing there or in the credited corpus iterates pushes to the exact room left, proves the sharp first failure past capacity, extends isFull to over-capacity leaf lists, or proves that create silently truncates leaves past 2^height with identical tree and root. This package proves that exact capacity law, including the over-capacity starting case, from the pinned definitions.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/DepositTree.lean",
+      "relationship": "Pinned definitions of DepositMerkleTree.create, pushLeaf, isFull and root over which the exact capacity law is stated. The create docstring notes leaves past capacity are not placed; it states no capacity, truncation or first-failure theorem."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/DepositTree.lean",
+      "relationship": "Pinned upstream one-step lemmas isFull_create (fitting leaves) and pushLeaf_create (room for one more). They do not iterate pushes, cover over-capacity leaf lists, or state truncation. This package imports only the spec module and reproves the one-step facts privately to keep the import closure small, then proves the exact fold capacity on top."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/934",
+      "relationship": "In-flight shape precedent by the same contributor: exact replay capacity of the historical summaries and roots updates. Different file, operation and outcome: append-until-full on BeaconState lists, not sparse deposit-tree push capacity or silent create truncation."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/955",
+      "relationship": "Open, claimed 2026-12-12. Exact error law of DepositTreeSnapshot.calculateRootOf (capacity, extra and missing finalized roots). Different function and outcome: snapshot root reconstruction strictness, not DepositMerkleTree.create/pushLeaf exact capacity, sharp first push failure, over-capacity isFull, or silent create truncation proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/137",
+      "relationship": "Open. Privacy-pool note mentioning deposits; no deposit Merkle tree, pushLeaf, capacity or truncation claim."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/379",
+      "relationship": "Closed. Legacy deposit voiding under PQ forks; no sparse deposit tree capacity or truncation claim."
+    }
+  ],
+  "research_direction": "Exact capacity laws for EthLib consensus sparse trees",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/DepositTree.lean",
+        "title": "EthLib deposit tree and snapshot definitions",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "Defines the sparse DepositMerkleTree, create, pushLeaf, isFull and root following EIP-4881, over which the capacity law is stated.",
+        "priority_evidence": "Track-pinned EthLib@7e6e4b9152463e04e21d1597bcfcd17cd3ca823c in the Blueprints AGENTS.md Policy v7 library list."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/blob/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c/EthLib/Consensus/Proofs/DepositTree.lean",
+        "title": "EthLib deposit tree proofs",
+        "authors": [
+          "EthLib contributors"
+        ],
+        "relationship": "One-step isFull_create and pushLeaf_create characterisations under fitting hypotheses, read to delimit what is already known; the iterated exact capacity and over-capacity truncation are not stated there.",
+        "priority_evidence": "Same pinned EthLib commit; the pushing section read in full for this submission."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/46976b2a9bf99f727fb87dc8c809e3a3cdc6b445/EIPS/eip-4881.md",
+        "title": "EIP-4881: Deposit tree snapshot",
+        "authors": [
+          "EIP-4881 authors"
+        ],
+        "relationship": "Normative sparse deposit tree that the pinned EthLib definitions follow; the capacity and truncation behaviour is proved for the EthLib definitions themselves.",
+        "priority_evidence": "Commit-pinned EIP link cited in the pinned EthLib DepositTree module header."
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/AGENTS.md",
+        "title": "Blueprints track AGENTS.md: territory and formal format",
+        "authors": [
+          "MuncleUscles"
+        ],
+        "relationship": "Track owns EthLib consensus protocol theorems; Policy v7, ethlibLint, 32768-byte formal_statement cap and claim flow followed here.",
+        "priority_evidence": "Read live on main on 2026-12-12 before drafting."
+      }
+    ],
+    "discovery_basis": "Scouted 2026-12-12 as Blueprints round-2 candidate 1 and re-verified later the same day: keyword searches for DepositMerkleTree and pushLeaf return 0 PRs, DepositTree returns only #955 (snapshot calculateRootOf error law, a different function), deposit tree returns unrelated #137 and #379, and no research slug matches. The pinned create, pushLeaf and isFull definitions and the upstream one-step lemmas were read at the pinned commit, and the exact room-left law including over-capacity starts was checked against an abstract mirror of the pinned shapes before formalising."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/ethlib-deposit-merkle-tree-exact-capacity.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/ethlib-deposit-merkle-tree-exact-capacity.json --lean, or hosted preflight on the PR. Axioms: propext, Classical.choice, Quot.sound."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xC03e2fd5f30B21472bcd584a0e6364C40984cB59",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Original Lean proof of the exact capacity of the pinned sparse deposit tree: create equals create of the first 2^height leaves at every height, isFull of a created tree holds exactly at or past capacity, a push into a created tree at or past capacity returns none, and folding pushes succeeds exactly for the room left with the sharp first failure beyond it, plus silent truncation of extra leaves with identical tree and root. One-step fitting facts are reproved privately so the artifact imports only the spec module. Crowding checked live 2026-12-12; the exact proof text compile-checked locally with Lean 4.36.0 against an abstract mirror of the pinned shapes, standard axioms only; hosted preflight is the pinned-library check. Assistance: AI agent (Muse) wrote the proof and text under the contributor's direction."
+  },
+  "limitations": "The law is about the sparse DepositMerkleTree at an arbitrary height, not the DepositTree wrapper with its separate 2^32 - 1 deposit cap and count mix-in; no finalize or getFinalized corollary is claimed. Local compile checked the exact proof text against an abstract mirror of the pinned create, pushLeaf and isFull shapes because Policy v7 libraries are not installed locally; the pinned instantiation must pass hosted 6-checker preflight before signing. Single headline declaration, no custom definitions in the signature, statement well under the 32768-byte cap."
+}
